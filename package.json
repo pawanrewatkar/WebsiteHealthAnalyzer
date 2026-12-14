@@ -1,5 +1,5 @@
 {
-  "name": "pagespeed-analyzer",
+  "name": "website-health-analyzer",
   "version": "1.0.0",
   "private": true,
   "description": "Website Health Analyzer - page speed, website audit (UI, functional, suggestions), single, bulk and whole-website Google PageSpeed testing with Excel and PDF reports",

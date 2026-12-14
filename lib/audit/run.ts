@@ -196,6 +196,9 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
     suggestions: req.options.suggestions,
   });
   const raw: RawIssue[] = [...r.issues];
+  // Accessibility (axe-core) runs first on the freshly scrolled, popup-closed page, so link-checking
+  // and screenshots on large sites never starve it of the time budget (it has its own screenshots).
+  const a11yFindings = req.options.accessibility && Date.now() < deadline - 6000 ? await checkA11y(page, req).catch(() => []) : [];
   if (req.options.functional) {
     if (req.checkLinks) raw.push(...(await checkLinks(r.links, deadline)));
     for (const message of [...new Set(errors)].slice(0, 2)) raw.push({ check: 'js-error', ref: null, label: '', section: 'page', data: { message, href: message } });
@@ -222,7 +225,7 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
     for (const issue of await checkMenu(page).catch(() => [])) withShots.push({ issue, shot: await snap(page, issue.ref) });
   }
   const findings = finalize(withShots, req);
-  if (req.options.accessibility && Date.now() < deadline - 6000) findings.push(...(await checkA11y(page, req).catch(() => [])));
+  findings.push(...a11yFindings);
   return { findings, meta: r.meta };
 }
 
