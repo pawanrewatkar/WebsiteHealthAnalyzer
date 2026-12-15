@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ClipboardCheck, FileSpreadsheet, Gauge, Globe, KeyRound, Link2, Monitor, ShieldCheck, Smartphone } from 'lucide-react';
+import { ClipboardCheck, FileSpreadsheet, Gauge, Globe, KeyRound, Link2, LogOut, Monitor, ShieldCheck, Smartphone } from 'lucide-react';
 import { runTests } from '@/lib/runner';
 import type { PageInput, TestMode, TestRun } from '@/lib/types';
 import { Alert, cn } from './ui';
@@ -73,6 +73,11 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-pink-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+          <form action="/api/auth/logout" method="post" className="absolute right-4 top-4 sm:right-6">
+            <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900">
+              <LogOut className="h-3.5 w-3.5" /> Logout
+            </button>
+          </form>
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-400 text-white shadow-md shadow-indigo-200">
               <Gauge className="h-6 w-6" />
