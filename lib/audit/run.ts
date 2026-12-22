@@ -3,6 +3,7 @@ import type { Browser, Page } from 'playwright-core';
 import { assertPublicHost } from '@/lib/discover';
 import { isPrivateHost } from '@/lib/urls';
 import { launchBrowser } from './browser';
+import { checkScreenReader } from './screenReader';
 import { describe, type RawIssue } from './describe';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -199,6 +200,7 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
   // Accessibility (axe-core) runs first on the freshly scrolled, popup-closed page, so link-checking
   // and screenshots on large sites never starve it of the time budget (it has its own screenshots).
   const a11yFindings = req.options.accessibility && Date.now() < deadline - 6000 ? await checkA11y(page, req).catch(() => []) : [];
+  if (req.options.accessibility && Date.now() < deadline - 15000) a11yFindings.push(...(await checkScreenReader(page, req, deadline, snap).catch(() => [])));
   if (req.options.functional) {
     if (req.checkLinks) raw.push(...(await checkLinks(r.links, deadline)));
     for (const message of [...new Set(errors)].slice(0, 2)) raw.push({ check: 'js-error', ref: null, label: '', section: 'page', data: { message, href: message } });

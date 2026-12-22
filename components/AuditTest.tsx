@@ -638,7 +638,7 @@ export default function AuditTest() {
                 <Presentation className="h-4 w-4" /> Download PPT
               </button>
               <button type="button" onClick={downloadExcel} disabled={!!pptBusy} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 text-sm font-semibold text-white shadow-md shadow-emerald-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50">
-                <FileSpreadsheet className="h-4 w-4" /> Download Excel
+                <FileSpreadsheet className="h-4 w-4" /> Download report
               </button>
             </div>
           </div>
