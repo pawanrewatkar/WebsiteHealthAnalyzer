@@ -1,8 +1,7 @@
 import 'server-only';
 import type { Browser, Page } from 'playwright-core';
 import { assertPublicHost } from '@/lib/discover';
-import { isPrivateHost } from '@/lib/urls';
-import { launchBrowser } from './browser';
+import { guardContext, guardPage, launchBrowser } from './browser';
 import { checkScreenReader } from './screenReader';
 import { describe, type RawIssue } from './describe';
 import fs from 'node:fs';
@@ -26,15 +25,12 @@ async function openPage(browser: Browser, req: AuditRequest): Promise<Page> {
     isMobile: d.mobile,
     hasTouch: d.mobile,
     userAgent: d.ua,
+    acceptDownloads: false,
   });
-  // Never let the audited page reach private / internal addresses.
-  await ctx.route('**/*', (route) => {
-    try {
-      if (isPrivateHost(new URL(route.request().url()).hostname)) return route.abort();
-    } catch {}
-    return route.continue();
-  });
+  // Never let the audited page reach private / internal addresses (checked by DNS too), and no pop-ups.
+  await guardContext(ctx);
   const page = await ctx.newPage();
+  guardPage(page);
   page.setDefaultTimeout(8000);
   return page;
 }
