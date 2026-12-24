@@ -61,5 +61,5 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   // Run on everything except Next internals and static asset files.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|brand/|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|txt|xml|woff|woff2)).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|brand/|snow\\.js$|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|txt|xml|woff|woff2)).*)'],
 };
