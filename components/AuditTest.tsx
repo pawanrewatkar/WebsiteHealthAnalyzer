@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Accessibility, CalendarDays, ClipboardCheck, FileText, Download, FileSpreadsheet, Gauge, History, ListChecks, Loader2, Monitor, Presentation, RotateCcw, Search, Smartphone, Tablet, Trash2, X } from 'lucide-react';
+import { Accessibility, CalendarDays, ClipboardCheck, FileText, Download, FileCheck, FileSpreadsheet, Gauge, History, ListChecks, Loader2, Monitor, Presentation, RotateCcw, Search, Smartphone, Tablet, Trash2, X } from 'lucide-react';
 import { normalizeUrl } from '@/lib/urls';
 import type { DiscoveredPage, PageResult } from '@/lib/types';
 import { runTests } from '@/lib/runner';
@@ -223,6 +223,18 @@ export default function AuditTest() {
     }
   }
 
+  /** Skip page discovery: put just this one page in the list and go straight to devices + checks. */
+  function singlePage() {
+    const u = normalizeUrl(url);
+    if (!u) return setError('Please enter a valid public page URL, for example https://example.com/contact');
+    setError('');
+    const home = new URL(u).origin + '/';
+    const isRoot = new URL(u).pathname.replace(/\/+$/, '') === '';
+    setHomepage(home);
+    setPages([{ url: u, name: isRoot ? 'Homepage' : new URL(u).pathname.replace(/\/$/, '').split('/').pop()?.replace(/[-_]/g, ' ') || 'Page', pageType: isRoot ? 'homepage' : 'other' }]);
+    setSelected(new Set([u]));
+  }
+
   function addPage() {
     const u = normalizeUrl(extra);
     if (!u) return setError('Please enter a valid page URL.');
@@ -354,6 +366,9 @@ export default function AuditTest() {
           <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com" onKeyDown={(e) => e.key === 'Enter' && findPages()} disabled={running} />
           <Button icon={<Search className="h-4 w-4" />} loading={finding} disabled={running} onClick={findPages}>
             Find Pages
+          </Button>
+          <Button variant="secondary" icon={<FileCheck className="h-4 w-4" />} disabled={running || finding} onClick={singlePage}>
+            Test this page only
           </Button>
         </div>
         <PageSourcePicker source={source} onSource={setSource} limit={limit} onLimit={setLimit} disabled={running} />
