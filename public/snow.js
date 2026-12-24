@@ -1,8 +1,8 @@
-/* Christmas snow: 1 Dec – 6 Jan (visitor's date). No libraries. */
+/* Christmas snow: December only (visitor's date); off from 1 Jan. No libraries. */
 (function () {
   if (typeof window === 'undefined' || window.__whaSnow) return;
-  var d = new Date(), m = d.getMonth(), day = d.getDate();
-  if (!(m === 11 || (m === 0 && day <= 6))) return;
+  var m = new Date().getMonth();
+  if (m !== 11) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   window.__whaSnow = true;
 
@@ -13,7 +13,7 @@
     layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483000';
     var css = document.createElement('style');
     css.textContent = '@keyframes wha-fall{from{transform:translate3d(0,-10vh,0)}to{transform:translate3d(var(--dx),110vh,0)}}' +
-      '.wha-flake{position:absolute;top:0;color:#fff;text-shadow:0 0 4px rgba(120,170,255,.9);user-select:none;animation:wha-fall linear infinite;will-change:transform}';
+      '.wha-flake{position:absolute;top:0;color:#8fb8ea;text-shadow:0 0 2px #3b6fb6,0 0 6px rgba(59,130,246,.6);user-select:none;animation:wha-fall linear infinite;will-change:transform}';
     document.head.appendChild(css);
     for (var i = 0; i < 40; i++) {
       var f = document.createElement('span');
@@ -21,8 +21,8 @@
       f.textContent = '\u2744';
       var dur = 9 + Math.random() * 12;
       f.style.left = Math.random() * 100 + 'vw';
-      f.style.fontSize = (8 + Math.random() * 14) + 'px';
-      f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      f.style.fontSize = (12 + Math.random() * 14) + 'px';
+      f.style.opacity = (0.7 + Math.random() * 0.3).toFixed(2);
       f.style.setProperty('--dx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px');
       f.style.animationDuration = dur + 's';
       f.style.animationDelay = (-Math.random() * dur) + 's';
@@ -74,7 +74,7 @@
 
       // spawn and land small flakes
       if (drops.length < 60 && Math.random() < 0.5) drops.push({ x: Math.random() * W, y: -4, r: 1 + Math.random() * 1.6, v: 0.6 + Math.random() * 0.9, s: (Math.random() - 0.5) * 0.4 });
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.fillStyle = 'rgba(147,190,240,0.95)';
       for (var i = drops.length - 1; i >= 0; i--) {
         var p = drops[i]; p.y += p.v; p.x += p.s;
         var c = Math.floor(p.x / COL);
@@ -111,7 +111,7 @@
       for (var n = parts.length - 1; n >= 0; n--) {
         var t = parts[n]; t.vy += 0.15; t.vx *= 0.99; t.x += t.vx; t.y += t.vy; t.a -= 0.015;
         if (t.a <= 0 || t.y > H + 5 || t.x < -10 || t.x > W + 10) { parts.splice(n, 1); continue; }
-        ctx.fillStyle = 'rgba(255,255,255,' + t.a.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(120,170,230,' + t.a.toFixed(2) + ')';
         ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 6.283); ctx.fill();
       }
 
@@ -119,8 +119,8 @@
       ctx.beginPath(); ctx.moveTo(0, H);
       for (var z = 0; z < cols.length; z++) ctx.lineTo(z * COL, H - cols[z]);
       ctx.lineTo(W, H); ctx.closePath();
-      ctx.save(); ctx.shadowColor = 'rgba(120,170,255,0.8)'; ctx.shadowBlur = 10;
-      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.shadowColor = 'rgba(59,130,246,0.9)'; ctx.shadowBlur = 14;
+      ctx.fillStyle = '#f4f8ff'; ctx.fill(); ctx.restore(); ctx.strokeStyle = '#9cc0ec'; ctx.lineWidth = 1.5; ctx.stroke();
     }
     requestAnimationFrame(step);
   }
