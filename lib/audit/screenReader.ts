@@ -452,7 +452,7 @@ export async function imageContrast(page: Page, req: AuditRequest, items: { ref:
     const css = `[data-qa-i="${it.ref}"],[data-qa-i="${it.ref}"] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}`;
     await page.evaluate(`(() => { const s = document.createElement('style'); s.id = '__qa_ct'; s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); })()`).catch(() => {});
     const vp = page.viewportSize();
-    const clip = { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, (vp?.width || 1366) - Math.max(0, box.x)), height: Math.min(box.height, (vp?.height || 768) - Math.max(0, box.y)) };
+    const clip = { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, (vp?.width || 1920) - Math.max(0, box.x)), height: Math.min(box.height, (vp?.height || 1080) - Math.max(0, box.y)) };
     const buf = clip.width > 2 && clip.height > 2 ? await page.screenshot({ type: 'png', clip }).catch(() => null) : null;
     await page.evaluate("document.getElementById('__qa_ct')?.remove()").catch(() => {});
     if (!buf) continue;
