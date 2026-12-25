@@ -61,7 +61,7 @@ const READ_CHECKS = `(() => { ${tag}
     add(sib >= 2 ? 'choice-norole' : 'focus-norole', el, '“' + txt(el.innerText).slice(0, 30) + '” (' + el.tagName.toLowerCase() + (el.getAttribute('role') ? ' role=' + el.getAttribute('role') : '') + ')'); }
   if (window === top && document.querySelector('nav a, header a') && links.length > 15) { const firsts = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].slice(0, 8); const first = firsts[0];
     // The skip link may come after a cookie banner: look at the first few Tab stops.
-    if (!firsts.some((f) => f.getAttribute('href')?.startsWith('#') && /skip|main|content/i.test(name(f) + f.getAttribute('href')))) add('no-skip', first || document.body, 'First Tab stop: “' + (first ? name(first).slice(0, 40) : 'none') + '”'); }
+    if (!firsts.some((f) => (f.getAttribute('href')?.startsWith('#') && /skip|main|content/i.test(name(f) + f.getAttribute('href'))) || /^skip (to|navigation)|skip to (main )?content|jump to (main )?content/i.test(name(f)))) add('no-skip', first || document.body, 'First Tab stop: “' + (first ? name(first).slice(0, 40) : 'none') + '”'); }
   // More than one main heading.
   if (window === top) { const h1s = [...document.querySelectorAll('h1')].filter(vis); if (h1s.length > 1) add('multi-h1', h1s[1], h1s.length + ' main headings: ' + h1s.slice(0, 3).map((h) => '“' + txt(h.textContent).slice(0, 30) + '”').join(', ')); }
   // Links that open a new tab or a PDF without saying so.
@@ -90,6 +90,42 @@ const READ_CHECKS = `(() => { ${tag}
     const kind = (f.type + ' ' + f.name + ' ' + f.id + ' ' + lab).toLowerCase();
     const auto = (f.getAttribute('autocomplete') || '').toLowerCase();
     if ((!auto || auto === 'off') && (/^(email|tel)$/.test(f.type) || /(first|last|full|your)[ _-]?name|^name\\b|e-?mail|phone|mobile|address|postcode|zip|city/.test(kind)) && !/company|business|coupon|promo|gift|search|message|comment/.test(kind)) add('autocomplete-missing', f, '“' + (txt(lab) || f.name || f.type).slice(0, 30) + '”'); }
+  // Fields named only by placeholder text (it disappears when typing).
+  for (const f of document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]):not([type=image]),textarea')) {
+    if (!vis(f) || !f.getAttribute('placeholder') || (f.labels && f.labels.length && txt(f.labels[0].innerText)) || f.getAttribute('aria-label') || f.getAttribute('aria-labelledby') || f.getAttribute('title')) continue;
+    add('placeholder-label', f, 'placeholder “' + txt(f.getAttribute('placeholder')).slice(0, 30) + '”'); }
+  // Hidden radio buttons / checkboxes with a styled label (common for product options, swatches, sizes, filters): mouse only.
+  for (const inp of document.querySelectorAll('input[type=radio],input[type=checkbox]')) { if (inp.disabled) continue; const s = getComputedStyle(inp);
+    if (!(s.display === 'none' || s.visibility === 'hidden')) continue;
+    const lab = (inp.labels && inp.labels[0]) || inp.closest('label'); if (!lab || !vis(lab) || lab.tabIndex >= 0 || lab.querySelector('[tabindex="0"],[role=radio],[role=checkbox],[role=switch],button,a[href]')) continue;
+    add('hidden-input', lab, '“' + (txt(lab.innerText) || inp.value || inp.name).slice(0, 30) + '”'); }
+  // Headings with no text (read as an empty "heading").
+  for (const h of document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')) { if (getComputedStyle(h).display === 'none' || h.closest('[aria-hidden="true"]') || h.getBoundingClientRect().width === 0) continue;
+    if (!txt(h.innerText) && !h.querySelector('img[alt]:not([alt=""]),[aria-label]')) add('empty-heading', h, '<' + h.tagName.toLowerCase() + '> with no text'); }
+  // Big bold text that looks like a heading but is not coded as one.
+  const bodyFs = parseFloat(getComputedStyle(document.body).fontSize) || 16; let fh = 0;
+  for (const el of document.querySelectorAll('p,div,span,strong,b')) { if (++fh > 4000) break;
+    if (el.closest('h1,h2,h3,h4,h5,h6,[role=heading],a,button,label,nav,header,footer,li,table,legend,[class*=price i],[class*=badge i],[class*=logo i],[class*=rating i],[class*=count i],[class*=author i],[class*=name i],[class*=byline i],[class*=testimonial i],[class*=quote i],blockquote') || el.querySelector('h1,h2,h3,h4,h5,h6,p,div,a,button,img,input')) continue;
+    const t = txt(el.innerText); if (t.length < 3 || t.length > 60 || /[0-9$€£₹¥%]/.test(t)) continue;
+    const st = getComputedStyle(el); if (parseFloat(st.fontSize) < Math.max(22, bodyFs * 1.4) || +st.fontWeight < 600 || !vis(el)) continue;
+    add('fake-heading', el, '“' + t.slice(0, 40) + '”'); }
+  if (window === top && !document.querySelector('main,[role=main]')) add('no-main', document.body, 'No <main> area on the page');
+  // Video / audio: sound that starts by itself, moving video without pause, videos without captions.
+  for (const v of document.querySelectorAll('video,audio')) { const shown = v.tagName === 'AUDIO' || vis(v); if (!shown) continue;
+    const auto = v.autoplay || !v.paused; const nearPause = !!(v.parentElement && [...v.parentElement.querySelectorAll('button,[role=button]')].some((b) => /pause|stop|play/i.test(name(b) + ' ' + String(b.className))));
+    if (auto && !v.muted && v.volume > 0) add('autoplay-sound', v, (v.tagName === 'AUDIO' ? 'Audio' : 'Video') + ' plays with sound by itself');
+    if (v.tagName === 'VIDEO' && auto && (v.loop || !(v.duration <= 5)) && !v.controls && !nearPause) add('video-pause', v, 'Moving video' + (v.loop ? ' (loops)' : '') + ' with no pause button');
+    if (v.tagName === 'VIDEO' && v.controls && !v.querySelector('track[kind=captions],track[kind=subtitles]')) add('video-captions', v, 'Video with controls has no captions track'); }
+  // Login: pasting a password blocked (password managers cannot fill it).
+  for (const pw of document.querySelectorAll('input[type=password]')) { if (!vis(pw)) continue;
+    if (/return false|preventDefault/i.test(pw.getAttribute('onpaste') || '') || (pw.getAttribute('autocomplete') || '').toLowerCase() === 'off') add('auth-paste', pw, 'Password field blocks paste / password managers'); }
+  // Visible CAPTCHA challenges need a manual check.
+  for (const c of document.querySelectorAll('iframe[src*="recaptcha/api2/anchor"],iframe[src*="hcaptcha"],.h-captcha,.cf-turnstile,[class*=captcha i]:not(.grecaptcha-badge)')) { if (!vis(c) || c.getBoundingClientRect().height < 40) continue; add('captcha', c, 'CAPTCHA on a form'); break; }
+  // Menu (hamburger) buttons that do not say if the menu is open.
+  for (const b of document.querySelectorAll('header button,header [role=button],[class*=menu-toggle i],[class*=hamburger i],[class*=nav-toggle i],[class*=navbar-toggler i],[aria-controls*=menu i],[aria-controls*=nav i]')) {
+    if (!vis(b) || b.matches('summary') || b.closest('summary') || b.hasAttribute('aria-expanded') || b.hasAttribute('aria-haspopup') || b.hasAttribute('aria-pressed')) continue;
+    if (!/menu|navigation|hamburger|nav|toggle/i.test(name(b) + ' ' + String(b.className) + ' ' + (b.getAttribute('aria-controls') || ''))) continue;
+    add('menu-state', b, '“' + (name(b) || 'menu button').slice(0, 30) + '”'); }
   return out; })()`;
 
 /** Text and links that look wrong (shown separately as "content notes", not as accessibility issues). */
@@ -127,7 +163,7 @@ const FOCUS_INFO = `(() => { ${tag}
   let obscured = false;
   if (!hidden) { const pts = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]].filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
     let cov = 0; for (const [x, y] of pts) { const t = document.elementFromPoint(x, y); if (!t || t === el || el.contains(t) || t.contains(el)) continue;
-      for (let e = t; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') { if (!e.contains(el) && !/preview/i.test(e.id + ' ' + String(e.className) + ' ' + (e.getAttribute('src') || '')) && !e.querySelector('iframe[src*=preview i],iframe[id*=preview i],[id*=preview-bar i]')) cov++; break; } } }
+      for (let e = t; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') { if (!e.contains(el) && !/preview|wpadminbar|admin-bar|wp-toolbar|editor-bar/i.test(e.id + ' ' + String(e.className) + ' ' + (e.getAttribute('src') || '')) && !e.querySelector('iframe[src*=preview i],iframe[id*=preview i],[id*=preview-bar i]')) cov++; break; } } }
     obscured = pts.length > 0 && cov === pts.length; }
   const IMPLICIT = { A: 'link', BUTTON: 'button', SELECT: 'combo box', TEXTAREA: 'edit', SUMMARY: 'button', IFRAME: 'frame' };
   const role = el.getAttribute('role') || (el.tagName === 'INPUT' ? ({ checkbox: 'checkbox', radio: 'radio button', submit: 'button', button: 'button', range: 'slider' })[el.type] || 'edit' : IMPLICIT[el.tagName] || el.tagName.toLowerCase());
@@ -205,6 +241,17 @@ const READ_META: Record<string, Omit<Issue, 'refs' | 'examples' | 'id' | 'count'
   'table-noheader': { title: 'Screen reader: table has no header cells', sc: '1.3.1', level: 'A', priority: 'P2', standard: 'Screen readers read the column/row header with each cell. Without header cells the numbers have no meaning.', fix: 'Mark the first row/column as <th> (with scope="col"/"row"). If it is only for layout, add role="presentation".' },
   'frame-vague': { title: 'Screen reader: embedded frame has a meaningless title', sc: '4.1.2', level: 'A', priority: 'P3', standard: 'The frame title is read when entering it, so it must say what is inside (e.g. “Product quiz”).', fix: 'Change the iframe title to describe its content.' },
   'required-unmarked': { title: 'Screen reader: required field is shown only with “*”', sc: '3.3.2', level: 'A', priority: 'P3', standard: 'Screen readers often skip or say “star”. Required fields must be marked in code too.', fix: 'Add the required (or aria-required="true") attribute to the field.' },
+  'placeholder-label': { title: 'Forms: field is labelled only by placeholder text', sc: '3.3.2', level: 'A', priority: 'P3', standard: 'Placeholder text disappears as soon as you type, is often light grey, and is not always read by screen readers. Every field needs a visible label.', fix: 'Add a visible <label for="…"> to each field (the placeholder can stay as an example).' },
+  'hidden-input': { title: 'Keyboard: options can only be chosen with a mouse (hidden radio buttons / checkboxes)', sc: '2.1.1, 4.1.2', level: 'A', priority: 'P1', standard: 'Product options, sizes, colour swatches and filters made from hidden inputs (display:none) cannot be reached with Tab or read by screen readers.', fix: 'Hide the input visually only (e.g. a “visually-hidden” / sr-only class with clip), not with display:none or visibility:hidden, so it stays focusable.' },
+  'empty-heading': { title: 'Screen reader: empty heading', sc: '1.3.1, 2.4.6', level: 'AA', priority: 'P3', standard: 'Screen readers announce “heading” with nothing after it, which is confusing when moving by headings.', fix: 'Remove the empty heading tag, or put the heading text inside it.' },
+  'fake-heading': { title: 'Screen reader: text looks like a heading but is not coded as one', sc: '1.3.1', level: 'A', priority: 'P3', standard: 'Large bold titles must be real headings (h2, h3…), otherwise screen reader users cannot jump to that section.', fix: 'Use the right heading tag (h2/h3) for section titles and keep the same look with CSS.' },
+  'no-main': { title: 'Screen reader: page has no “main” area', sc: '1.3.1', level: 'A', priority: 'P3', standard: 'A <main> area lets screen reader users jump straight to the page content (NVDA key D).', fix: 'Wrap the page content (not header/footer) in <main>.' },
+  'autoplay-sound': { title: 'Sound plays by itself when the page opens', sc: '1.4.2', level: 'A', priority: 'P1', standard: 'Sound that starts automatically talks over the screen reader. It must be muted by default or stoppable straight away.', fix: 'Start videos muted (add the muted attribute) or do not autoplay; give a clear pause / mute button.' },
+  'video-pause': { title: 'Moving video has no pause button', sc: '2.2.2', level: 'A', priority: 'P2', standard: 'Background or looping videos that move for more than 5 seconds must have a pause/stop control.', fix: 'Add a visible Pause button (or controls), and respect “reduce motion” settings.' },
+  'video-captions': { title: 'Video may have no captions (check)', sc: '1.2.2', level: 'A', priority: 'P2', standard: 'Videos with speech need captions for deaf and hard-of-hearing users.', fix: 'Add a captions track (<track kind="captions">) or captions on the video player; check the video for speech.' },
+  'auth-paste': { title: 'Login: password field blocks paste / password managers', sc: '3.3.8', level: 'AA', priority: 'P2', standard: 'People with memory difficulties rely on password managers and pasting. Login must not block them.', fix: 'Remove the paste blocking and autocomplete="off"; use autocomplete="current-password" / "new-password".' },
+  captcha: { title: 'Manual check needed: CAPTCHA on a form', sc: '3.3.8', level: 'AA', priority: 'P3', standard: 'CAPTCHAs can block blind and dyslexic users. There must be an accessible alternative (e.g. audio, or a CAPTCHA that needs no puzzle).', fix: 'Use a no-puzzle option (e.g. reCAPTCHA v3, Turnstile) or provide another way; test it with keyboard and NVDA.' },
+  'menu-state': { title: 'Screen reader: menu / toggle button does not say if it is open or closed', sc: '4.1.2', level: 'A', priority: 'P2', standard: 'Buttons that open a menu, search box or panel (e.g. the hamburger menu) must announce “collapsed” / “expanded”.', fix: 'Add aria-expanded="false" to the button and set it to "true" when the menu/panel opens.' },
   'autocomplete-missing': { title: 'Forms: personal fields do not allow autofill', sc: '1.3.5', level: 'AA', priority: 'P3', standard: 'Fields for name, email, phone and address must say what they collect so browsers and assistive tools can fill them in.', fix: 'Add autocomplete="name" / "email" / "tel" / "street-address" etc. to each field.' },
 };
 
@@ -213,7 +260,7 @@ const CAROUSEL = `((prev) => { ${tag}
   const sig = (el) => [...el.querySelectorAll('*')].slice(0, 80).map((e) => { const s = getComputedStyle(e); return s.transform + '/' + s.opacity + '/' + (e.scrollLeft | 0) + (/(^|\\s)(is-)?(active|current|selected)/i.test(String(e.className)) ? 'A' : ''); }).join('|') + (el.scrollLeft | 0);
   if (prev) return prev.filter((p) => { const el = document.querySelector('[data-qa-i="' + p.ref + '"]'); return el && !p.pause && sig(el) !== p.sig; }).map((p) => ({ ref: p.ref, name: p.name }));
   const out = [];
-  for (const el of document.querySelectorAll('[class*=carousel i],[class*=slider i],[class*=slideshow i],[class*=swiper i],[class*=slick i],[class*=splide i],[class*=flickity i],[class*=marquee i],[class*=ticker i],[aria-roledescription=carousel],marquee')) {
+  for (const el of document.querySelectorAll('[class*=carousel i],[class*=slider i],[class*=slideshow i],[class*=swiper i],[class*=slick i],[class*=splide i],[class*=flickity i],[class*=glide i],[class*=owl- i],[class*=keen-slider i],[class*=embla i],[class*=flexslider i],[class*=bx-wrapper i],[class*=rev_slider i],[class*=rs-module i],[class*=elementor-slides i],[class*=w-slider i],[class*=gallery-slideshow i],[class*=marquee i],[class*=ticker i],[class*=scrolling-text i],[aria-roledescription=carousel],marquee')) {
     if (out.length >= 4) break; const r = el.getBoundingClientRect();
     if (r.width < 200 || r.height < 40 || !vis(el) || el.closest('header,footer,[role=banner],[role=contentinfo]') || out.some((o) => o.el.contains(el) || el.contains(o.el))) continue;
     const box = (el.parentElement && el.parentElement.parentElement) || el;
@@ -237,10 +284,10 @@ const PANEL_OPEN = `((p) => { const el = document.querySelector('[data-qa-i="' +
 /** Buttons in the content that open a pop-up / dialog. */
 const DIALOG_TARGETS = `(() => { ${tag}
   const out = [];
-  for (const el of document.querySelectorAll('[aria-haspopup=dialog],[aria-haspopup=true],[data-toggle=modal],[data-bs-toggle=modal],[aria-controls]')) { if (out.length >= 2) break;
+  for (const el of document.querySelectorAll('[aria-haspopup=dialog],[aria-haspopup=true],[data-toggle=modal],[data-bs-toggle=modal],[data-micromodal-trigger],[data-fancybox],[data-modal],[data-modal-open],[data-open-modal],[data-popup-open],[data-a11y-dialog-show],[aria-controls]')) { if (out.length >= 2) break;
     if (!vis(el) || el.closest('header,footer,nav,[role=banner],[role=contentinfo],[role=navigation]')) continue;
     const id = el.getAttribute('aria-controls'), t = id && document.getElementById(id);
-    if (!el.matches('[aria-haspopup],[data-toggle],[data-bs-toggle]') && !(t && t.matches('[role=dialog],[role=alertdialog],[aria-modal],dialog'))) continue;
+    if (!el.matches('[aria-haspopup],[data-toggle],[data-bs-toggle],[data-micromodal-trigger],[data-fancybox],[data-modal],[data-modal-open],[data-open-modal],[data-popup-open],[data-a11y-dialog-show]') && !(t && t.matches('[role=dialog],[role=alertdialog],[aria-modal],dialog'))) continue;
     const n = name(el); if (/submit|buy|cart|checkout|pay|delete|remove|sign|log ?in|subscribe/i.test(n)) continue;
     out.push({ ref: tag(el), name: (n || el.tagName.toLowerCase()).slice(0, 40) }); }
   return out; })()`;

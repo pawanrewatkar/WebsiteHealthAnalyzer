@@ -248,6 +248,9 @@ const SEVERITY: Record<string, string> = { P1: 'High', P2: 'Medium', P3: 'Low' }
 
 /** Who is affected and how to see the problem (NVDA keys), from the WCAG criterion and issue title. Plain English. */
 const HELP: [RegExp, string, string][] = [
+  [/1\.2\./, 'Deaf and hard-of-hearing people', 'Play the video with the sound off: you should be able to turn on captions that show everything that is said.'],
+  [/1\.4\.2/, 'Blind screen reader users (the sound talks over NVDA)', 'Start NVDA and open the page: if sound starts by itself, try to stop it with the keyboard.'],
+  [/3\.3\.8/, 'People with memory or reading difficulties, and blind users (CAPTCHA)', 'Try to log in by pasting a password or using a password manager; try the CAPTCHA with keyboard only and with NVDA on.'],
   [/Manual/, 'Keyboard and screen reader users', 'Open the page, press Tab into the embedded part and check you can use it. With NVDA on (Ctrl+Alt+N), check every item is read out.'],
   [/1\.4\.10|320px/, 'People who zoom in a lot (low vision) and small-phone users', 'Make the browser window 320px wide (or zoom to 400%) and scroll down: nothing should need side-scrolling or be cut off.'],
   [/2\.4\.(7|11|13)/, 'Keyboard users (people who cannot use a mouse)', 'Press Tab from the top of the page until you reach the highlighted item. Look for a clear outline around it that is not hidden under a sticky bar.'],
@@ -288,7 +291,13 @@ const CATALOGUE: { name: string; sc: string; re: RegExp; where?: AuditDevice }[]
   { name: 'Page language set (also inside frames)', sc: '3.1.1', re: /lang/i },
   { name: 'Form fields: labels, required marked in code, autocomplete', sc: '1.3.5, 3.3.2', re: /form|field|label|autocomplete|required/i },
   { name: 'Custom controls (quiz answers, cards, accordions) have role and state', sc: '4.1.2', re: /no role|selectable|selected state|open or closed|aria/i },
-  { name: 'Moving sliders / carousels can be paused', sc: '2.2.2', re: /pause/i },
+  { name: 'Moving sliders / carousels / videos can be paused', sc: '2.2.2', re: /pause/i },
+  { name: 'No sound that plays by itself; videos have captions', sc: '1.4.2, 1.2.2', re: /sound plays|captions/i },
+  { name: 'Product options, swatches and filters work with the keyboard', sc: '2.1.1', re: /only be chosen with a mouse/i },
+  { name: 'No empty headings; big titles coded as headings; page has a main area', sc: '1.3.1', re: /empty heading|looks like a heading|main” area/i },
+  { name: 'Fields have real labels (not only placeholder text)', sc: '3.3.2', re: /placeholder/i },
+  { name: 'Menu / toggle buttons say if they are open', sc: '4.1.2', re: /toggle button/i },
+  { name: 'Login allows paste / password managers; CAPTCHA checked', sc: '3.3.8', re: /password field|captcha/i },
   { name: 'Text contrast, including text on images and gradients (measured from screenshots)', sc: '1.4.3', re: /contrast|hard to read/i },
   { name: 'Everything clickable can be reached with Tab', sc: '2.1.1', re: /cannot be reached/i },
   { name: 'Keyboard: focus is clearly visible at every Tab stop', sc: '2.4.7', re: /no visible focus|too faint/i, where: 'desktop' },
