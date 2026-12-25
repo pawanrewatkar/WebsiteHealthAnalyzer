@@ -98,9 +98,9 @@ export const PAGE_CHECKS = String.raw`(async (args) => {
     const h1 = hs.filter((h) => h.tagName === 'H1');
     if (!h1.length) add('no-h1', null);
     else if (h1.length > 1) add('multi-h1', h1[1], { els: h1, count: h1.length });
-    let prev = 0; const skips = [], skipEls = [];
-    for (const h of hs) { const lv = +h.tagName[1]; if (prev && lv > prev + 1) { skips.push('H' + prev + ' → H' + lv + ' at “' + (h.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '”'); skipEls.push(h); } prev = lv; }
-    if (skips.length) add('skip-heading', skipEls[0], { els: skipEls, count: skips.length, list: skips.slice(0, 6).join('; ') });
+    let prev = 0; const skips = [], skipEls = [], miss = [];
+    for (const h of hs) { const lv = +h.tagName[1]; if (prev && lv > prev + 1) { const t = (h.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); skips.push('H' + prev + ' → H' + lv + ' at “' + t + '”'); skipEls.push(h); const m = []; for (let k = prev + 1; k < lv; k++) m.push('<h' + k + '>'); miss.push(m.join(', ') + ' missing between <h' + prev + '> and <h' + lv + '> “' + t + '”'); } prev = lv; }
+    if (skips.length) add('skip-heading', skipEls[0], { els: skipEls, count: skips.length, list: skips.slice(0, 6).join('; '), missing: miss.slice(0, 6).join('; ') });
     const empty = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].find((h) => !h.innerText.trim() && !h.querySelector('img,svg'));
     if (empty) add('empty-heading', empty, { tag: empty.tagName });
     // Fonts

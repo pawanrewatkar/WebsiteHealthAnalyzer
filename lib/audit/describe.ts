@@ -69,7 +69,7 @@ const T: Record<string, Tpl> = {
   },
   'skip-heading': {
     kind: 'defect', type: 'UI', priority: 'P3', module: () => 'Heading structure',
-    text: (i, p) => `On the ${p} page, the heading hierarchy (H1 to H6) is not in order – ${i.data.count} level skip(s) found: ${i.data.list}. Headings should follow a proper hierarchy (H1 → H2 → H3 → H4 …) without skipping levels, so the page structure is clear for screen readers and search engines.`,
+    text: (i, p) => `On the ${p} page, the heading hierarchy (H1 to H6) is not in order – ${i.data.count} level skip(s) found: ${i.data.list}. Headings should follow a proper hierarchy (H1 → H2 → H3 → H4 …) without skipping levels, so the page structure is clear for screen readers and search engines.${i.data.missing ? ` Missing heading tag(s): ${i.data.missing}.` : ''}`,
   },
   'bullet-gap': {
     kind: 'defect', type: 'UI', priority: 'P3', module: () => 'Bullet points',
