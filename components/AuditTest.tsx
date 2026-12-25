@@ -15,7 +15,7 @@ import type { ChecklistGroup, CheckLevel } from '@/lib/audit/checklist';
  */
 const SHOW_CHECKLIST = process.env.NEXT_PUBLIC_SHOW_CHECKLIST === 'true';
 import { auditExcelBlob, buildRows, deviceText, pagesExcelBlob, type PageMeta } from '@/lib/audit/report';
-import { AUDIT_DEVICES, DEVICE_ORDER, DUMMY_FORM, type AuditCallResult, type AuditDevice, type AuditFinding, type AuditOptions, type AuditRow, type FormValues } from '@/lib/audit/types';
+import { AUDIT_DEVICES, DEVICE_ORDER, DUMMY_FORM, type A11yPageData, type AuditCallResult, type AuditDevice, type AuditFinding, type AuditOptions, type AuditRow, type FormValues } from '@/lib/audit/types';
 import PageSourcePicker from './PageSourcePicker';
 import { Alert, Button, Card, Input, PanelHeader, cn, downloadBlob } from './ui';
 
@@ -134,6 +134,7 @@ export default function AuditTest() {
   const [pptBusy, setPptBusy] = useState('');
   const speedRef = useRef<PageResult[] | null>(null); // page speed results reused for repeat downloads
   const savedRef = useRef<SavedAudit | null>(null); // the audit currently shown (as saved in this browser)
+  const a11yRef = useRef<{ pages: A11yPageData[]; prev?: { module: string; pageUrl: string }[] }>({ pages: [] }); // accessibility report data
   const [history, setHistory] = useState<SavedAudit[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
   const refreshHistory = () => listAudits().then(setHistory).catch(() => setHistory([]));
@@ -168,7 +169,7 @@ export default function AuditTest() {
     try {
       const speed = await getSpeed();
       setPptBusy('Creating Excel…');
-      downloadBlob(await auditExcelBlob(rows, homepage, { ...ran, a11y: hasA11y }, speed), `website-audit-${new URL(homepage).hostname}.xlsx`);
+      downloadBlob(await auditExcelBlob(rows, homepage, { ...ran, a11y: hasA11y }, speed, { ...a11yRef.current, pages: a11yRef.current.pages, audited: audited.pages, devices: audited.devices }), `website-audit-${new URL(homepage).hostname}.xlsx`);
     } catch (e) {
       setError(`The Excel could not be created: ${(e as Error).message}`);
     } finally {
@@ -268,6 +269,7 @@ export default function AuditTest() {
     const findings: AuditFinding[] = [];
     const metas: PageMeta[] = [];
     const errs: string[] = [];
+    const a11yPages: A11yPageData[] = [];
     setRunning(true);
     setRows(null);
     setFailures([]);
@@ -280,6 +282,7 @@ export default function AuditTest() {
           const r = await call(t, controller.signal);
           findings.push(...r.findings);
           if (r.meta && t.phase === 'page') metas.push({ pageUrl: t.url, pageName: t.pageName, device: t.device, h1Size: r.meta.h1Size });
+          if (options.accessibility && t.phase === 'page') a11yPages.push({ url: t.url, name: t.pageName, device: t.device, meta: r.meta?.a11y, error: r.error });
           if (r.error) errs.push(`${t.pageName} (${AUDIT_DEVICES[t.device].label}${t.phase === 'forms' ? ', forms' : ''}): ${r.error}`);
         } catch {
           return;
@@ -292,6 +295,10 @@ export default function AuditTest() {
     setAudited({ pages: list.map((p) => ({ url: p.url, name: p.name })), devices: devs });
     speedRef.current = null;
     const built = buildRows(findings, metas, list.map((p) => p.url));
+    // Earlier accessibility round of the same website (for "Still present" / "Fixed since last test").
+    const prevRun = options.accessibility ? history.find((a) => a.homepage === homepage && a.ran.a11y) : undefined;
+    const prevA11y = prevRun ? prevRun.rows.filter((r) => r.kind === 'a11y').map((r) => ({ module: r.module, pageUrl: r.pageUrl })) : undefined;
+    a11yRef.current = { pages: a11yPages, prev: prevA11y };
     setRows(built);
     setFailures(errs);
     setRunning(false);
@@ -306,6 +313,7 @@ export default function AuditTest() {
         devices: devs,
         ran: { defects: options.ui || options.functional, suggestions: options.suggestions, a11y: !!options.accessibility },
         rows: built,
+        ...(options.accessibility ? { a11yPages, prevA11y } : {}),
       };
       savedRef.current = rec;
       setOpenId(rec.id);
@@ -325,6 +333,7 @@ export default function AuditTest() {
     setAudited({ pages: a.pages, devices: a.devices });
     setRan(a.ran);
     setIncludeSpeed(!!a.speed);
+    a11yRef.current = { pages: a.a11yPages || [], prev: a.prevA11y };
     setRows(a.rows);
     setFailures([]);
     setRunning(false);

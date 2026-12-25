@@ -2,12 +2,12 @@ import 'server-only';
 import type { Browser, Frame, Page } from 'playwright-core';
 import { assertPublicHost } from '@/lib/discover';
 import { guardContext, guardPage, launchBrowser } from './browser';
-import { checkFocusAfterActions, checkScreenReader, contentFrames, shotIn } from './screenReader';
+import { carouselCheck, carouselStart, checkFocusAfterActions, checkReflow, checkScreenReader, CONTENT_NOTES, contentFrames, imageContrast, shotIn } from './screenReader';
 import { describe, type RawIssue } from './describe';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AUTO_SCROLL, CLOSE_POPUPS, FILL_FORM, FIND_FORMS, FORM_STATE, HIGHLIGHT, ICON_TARGETS, MENU_PROBE, PAGE_CHECKS, POPUP_CHECK, POPUP_MARK, SECURITY_CHECKS, VISIBLE_LINKS } from './inpage';
-import { AUDIT_DEVICES, type AuditCallResult, type AuditFinding, type AuditRequest } from './types';
+import { AUDIT_DEVICES, type A11yMeta, type AuditCallResult, type AuditFinding, type AuditRequest } from './types';
 
 const MAX_SHOTS = 8;
 const RANK = { P1: 0, P2: 1, P3: 2 } as const;
@@ -195,8 +195,19 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
   const raw: RawIssue[] = [...r.issues];
   // Accessibility (axe-core) runs first on the freshly scrolled, popup-closed page, so link-checking
   // and screenshots on large sites never starve it of the time budget (it has its own screenshots).
-  const a11yFindings = req.options.accessibility && Date.now() < deadline - 6000 ? await checkA11y(page, req).catch(() => []) : [];
-  if (req.options.accessibility && Date.now() < deadline - 15000) a11yFindings.push(...(await checkScreenReader(page, req, deadline).catch(() => [])));
+  const a11y = !!req.options.accessibility;
+  const a11yMeta: A11yMeta = {};
+  const car = a11y ? await carouselStart(page) : null;
+  const axe = a11y && Date.now() < deadline - 6000 ? await checkA11y(page, req).catch(() => null) : null;
+  const a11yFindings = axe ? axe.out : [];
+  if (axe) a11yMeta.passed = axe.passed;
+  if (a11y) a11yMeta.content = (await page.evaluate(CONTENT_NOTES).catch(() => [])) as string[];
+  if (car) a11yFindings.push(...(await carouselCheck(page, req, car, deadline).catch(() => [])));
+  if (axe?.inc.length && Date.now() < deadline - 15000) a11yFindings.push(...(await imageContrast(page, req, axe.inc, deadline).catch(() => [])));
+  if (a11y && Date.now() < deadline - 15000) {
+    const sr = await checkScreenReader(page, req, deadline).catch(() => null);
+    if (sr) { a11yFindings.push(...sr.findings); if (sr.stops.length) a11yMeta.tabOrder = sr.stops; }
+  }
   if (req.options.functional) {
     if (req.checkLinks) raw.push(...(await checkLinks(r.links, deadline)));
     for (const message of [...new Set(errors)].slice(0, 2)) raw.push({ check: 'js-error', ref: null, label: '', section: 'page', data: { message, href: message } });
@@ -225,8 +236,10 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
   const findings = finalize(withShots, req);
   findings.push(...a11yFindings);
   // Keyboard/screen reader behaviour after pressing Start / Next / an answer: last, because it changes the page.
-  if (req.options.accessibility && Date.now() < deadline - 9000) findings.push(...(await checkFocusAfterActions(page, req, deadline).catch(() => [])));
-  return { findings, meta: r.meta };
+  if (a11y && Date.now() < deadline - 9000) findings.push(...(await checkFocusAfterActions(page, req, deadline).catch(() => [])));
+  // Reflow at 320px (mobile run): last, because it resizes the page.
+  if (a11y) findings.push(...(await checkReflow(page, req, deadline).catch(() => [])));
+  return { findings, meta: { ...r.meta, ...(a11y ? { a11y: a11yMeta } : {}) } };
 }
 
 async function checkIconPopups(page: Page, deadline: number): Promise<{ issue: RawIssue; shot?: string }[]> {
@@ -273,16 +286,30 @@ interface AxeViolation {
   nodes: { ref: string | null; target: string; html: string; summary: string }[];
 }
 
-async function checkA11y(page: Page, req: AuditRequest): Promise<AuditFinding[]> {
+async function checkA11y(page: Page, req: AuditRequest): Promise<{ out: AuditFinding[]; passed: string[]; inc: { ref: string; fg: string; large: boolean; text: string }[] }> {
   // Scan the page AND embedded frames (quizzes, widgets, embedded forms), merging the same rule into one row.
   const RUN = `(async () => {
-    const r = await axe.run(document, { iframes: false, runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
-    return r.violations.map((v) => ({ id: v.id, impact: v.impact || 'moderate', help: v.help, description: v.description, helpUrl: v.helpUrl, tags: v.tags, count: v.nodes.length,
+    const r = await axe.run(document, { iframes: false, runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations', 'incomplete'] });
+    const tagEl = (el) => { if (!el.dataset.qaI) el.dataset.qaI = 'ax' + Math.random().toString(36).slice(2, 8); return el.dataset.qaI; };
+    // False alarm: breadcrumb links ("Home / Shop") are not links inside a block of text.
+    for (const v of r.violations) if (v.id === 'link-in-text-block') v.nodes = v.nodes.filter((n) => { const el = typeof n.target[0] === 'string' ? document.querySelector(n.target[0]) : null; return !(el && el.closest('[class*=breadcrumb i],[aria-label*=breadcrumb i],[id*=breadcrumb i]')); });
+    // Text on images / gradients: axe cannot judge it, so it is measured from a screenshot afterwards.
+    const cc = r.incomplete.find((v) => v.id === 'color-contrast');
+    const inc = (cc ? cc.nodes : []).filter((n) => (n.any || []).some((c) => /bgImage|bgGradient|imgNode/.test((c.data && c.data.messageKey) || ''))).map((n) => typeof n.target[0] === 'string' ? document.querySelector(n.target[0]) : null).filter((el) => el && (el.innerText || '').trim()).slice(0, 8)
+      .map((el) => { const s = getComputedStyle(el); const size = parseFloat(s.fontSize); return { ref: tagEl(el), fg: s.color, large: size >= 24 || (+s.fontWeight >= 700 && size >= 18.66), text: el.innerText.trim().replace(/\\s+/g, ' ').slice(0, 40) }; });
+    const viol = r.violations.filter((v) => v.nodes.length).map((v) => ({ id: v.id, impact: v.impact || 'moderate', help: v.help, description: v.description, helpUrl: v.helpUrl, tags: v.tags, count: v.nodes.length,
       nodes: v.nodes.slice(0, 3).map((n) => { const el = typeof n.target[0] === 'string' ? document.querySelector(n.target[0]) : null; let ref = null; if (el) { if (!el.dataset.qaI) el.dataset.qaI = 'ax' + Math.random().toString(36).slice(2, 8); ref = el.dataset.qaI; } return { ref, target: n.target.join(' '), html: n.html.slice(0, 180), summary: n.failureSummary || '' }; }) }));
+    return { viol, inc, passed: r.passes.map((p) => p.help) };
   })()`;
   const violations: (AxeViolation & { frame: Frame })[] = [];
+  const passed = new Set<string>();
+  let inc: { ref: string; fg: string; large: boolean; text: string }[] = [];
   for (const frame of await contentFrames(page)) {
-    const found = await frame.evaluate(axeSource()).then(() => frame.evaluate(RUN)).catch(() => []) as AxeViolation[];
+    const res = await frame.evaluate(axeSource()).then(() => frame.evaluate(RUN)).catch(() => null) as { viol: AxeViolation[]; inc: typeof inc; passed: string[] } | null;
+    if (!res) continue;
+    res.passed.forEach((p) => passed.add(p));
+    if (frame === page.mainFrame()) inc = res.inc;
+    const found = res.viol;
     for (const v of found) {
       const cur = violations.find((x) => x.id === v.id);
       if (!cur) violations.push({ ...v, frame });
@@ -319,7 +346,8 @@ async function checkA11y(page: Page, req: AuditRequest): Promise<AuditFinding[]>
       shot: refs ? await shotIn(page, v.frame, refs) : undefined,
     });
   }
-  return out;
+  const failed = new Set(violations.map((v) => v.help));
+  return { out, passed: [...passed].filter((p) => !failed.has(p)), inc };
 }
 
 interface FormState {

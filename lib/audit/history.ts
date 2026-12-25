@@ -1,6 +1,6 @@
 // Recent audits saved in this browser (IndexedDB). Nothing is stored on the server.
 import type { PageResult } from '@/lib/types';
-import type { AuditDevice, AuditRow } from './types';
+import type { A11yPageData, AuditDevice, AuditRow } from './types';
 
 export const MAX_SAVED_AUDITS = 5;
 
@@ -13,6 +13,9 @@ export interface SavedAudit {
   ran: { defects: boolean; suggestions: boolean; a11y?: boolean };
   rows: AuditRow[];
   speed?: PageResult[];
+  /** Accessibility report data (tab order, content notes, passed checks) and the previous round's issues. */
+  a11yPages?: A11yPageData[];
+  prevA11y?: { module: string; pageUrl: string }[];
 }
 
 const DB = 'website-health-analyzer';

@@ -80,9 +80,36 @@ export interface AuditFinding {
   shot?: string;
 }
 
+/** One keyboard Tab stop (desktop accessibility run). */
+export interface TabStop {
+  n: number;
+  name: string;
+  role: string;
+  visible: 'Yes' | 'No' | 'Faint' | 'Hidden';
+  underHeader: boolean;
+  inFrame: boolean;
+  note?: string;
+}
+
+/** Extra accessibility data for the report, per page and device. */
+export interface A11yMeta {
+  tabOrder?: TabStop[];
+  content?: string[];
+  passed?: string[];
+}
+
 export interface AuditCallResult {
   findings: AuditFinding[];
-  meta?: { h1Size?: string; bodySize?: string };
+  meta?: { h1Size?: string; bodySize?: string; a11y?: A11yMeta };
+  error?: string;
+}
+
+/** Accessibility data kept with an audit for the report (Page Results, Tab Order, What Passed, earlier rounds). */
+export interface A11yPageData {
+  url: string;
+  name: string;
+  device: AuditDevice;
+  meta?: A11yMeta;
   error?: string;
 }
 
