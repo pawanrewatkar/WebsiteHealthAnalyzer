@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ClipboardCheck, FileSpreadsheet, Gauge, Globe, KeyRound, Link2, LogOut, Monitor, ShieldCheck, Smartphone } from 'lucide-react';
+import { ClipboardCheck, FileSpreadsheet, Gauge, Globe, KeyRound, Link2, LogOut, Monitor, ShieldCheck, Smartphone, Wrench } from 'lucide-react';
 import { runTests } from '@/lib/runner';
 import type { PageInput, TestMode, TestRun } from '@/lib/types';
 import { Alert, cn } from './ui';
@@ -10,6 +10,7 @@ import BulkTest from './BulkTest';
 import WebsiteTest from './WebsiteTest';
 import Progress from './Progress';
 import Results from './Results';
+import QaTools from './QaTools';
 import AuditTest from './AuditTest';
 import SpeedHero from './SpeedHero';
 import AuditHero from './AuditHero';
@@ -22,7 +23,7 @@ const MODES: { id: TestMode; title: string; desc: string; icon: typeof Link2; co
 ];
 
 export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
-  const [section, setSection] = useState<'speed' | 'audit'>('speed');
+  const [section, setSection] = useState<'speed' | 'audit' | 'qa'>('speed');
   const [mode, setMode] = useState<TestMode>('single');
   const [run, setRun] = useState<TestRun | null>(null);
   const [running, setRunning] = useState(false);
@@ -100,6 +101,7 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
           {([
             ['speed', 'Page Speed', Gauge],
             ['audit', 'Website Audit', ClipboardCheck],
+            ['qa', 'QA Tools', Wrench],
           ] as const).map(([id, title, Icon]) => (
             <button
               key={id}
@@ -124,6 +126,10 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
         <div hidden={section !== 'audit'} className="space-y-6">
           <AuditHero />
           <AuditTest />
+        </div>
+
+        <div hidden={section !== 'qa'} className="space-y-6">
+          <QaTools />
         </div>
 
         <div hidden={section !== 'speed'} className="space-y-6">
