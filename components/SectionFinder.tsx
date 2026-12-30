@@ -142,12 +142,12 @@ export default function SectionFinder() {
     );
   }
 
-  const radio = (on: boolean) => cn('cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold', on ? 'border-indigo-400 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600');
+  const radio = (on: boolean) => cn('cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold', on ? 'border-blue-800 bg-blue-50 text-blue-900' : 'border-slate-200 bg-white text-slate-600');
 
   return (
     <Card className="space-y-4">
       <div>
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-800"><LayoutList className="h-4 w-4 text-indigo-500" /> Section Finder</h2>
+        <h2 className="flex items-center gap-2 text-base font-bold text-slate-800"><LayoutList className="h-4 w-4 text-blue-900" /> Section Finder</h2>
         <p className="text-xs text-slate-500">Find every page of a website that has the same section (e.g. FAQ, YouTube video, testimonials, header or footer).</p>
       </div>
 
@@ -170,7 +170,7 @@ export default function SectionFinder() {
           <p className="mb-2 text-xs font-semibold text-slate-600">Select the section(s) to find on other pages:</p>
           <div className="grid max-h-[420px] grid-cols-1 gap-2 overflow-auto sm:grid-cols-2 lg:grid-cols-3">
             {sections.map((s, i) => (
-              <label key={i} className={cn('cursor-pointer overflow-hidden rounded-lg border', picked.has(i) ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-slate-200')}>
+              <label key={i} className={cn('cursor-pointer overflow-hidden rounded-lg border', picked.has(i) ? 'border-blue-800 ring-2 ring-blue-200' : 'border-slate-200')}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {s.shot ? <img src={s.shot} alt={s.name} className="h-28 w-full object-cover object-top" /> : <div className="flex h-28 items-center justify-center bg-slate-50 text-[11px] text-slate-400">No preview</div>}
                 <div className="flex items-start gap-2 p-2 text-xs">
@@ -237,7 +237,7 @@ export default function SectionFinder() {
       {(phase === 'scanning' || phase === 'done') && found > 0 && (
         <div className="space-y-1">
           <p className="text-sm text-slate-700">Scanned <b>{results.length}</b> / {found} pages — <b className="text-green-700">{withRows.length}</b> have the section</p>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-gradient-to-r from-sky-400 to-indigo-500" style={{ width: `${Math.round((results.length / found) * 100)}%` }} /></div>
+          <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-blue-900" style={{ width: `${Math.round((results.length / found) * 100)}%` }} /></div>
         </div>
       )}
 
@@ -259,7 +259,7 @@ export default function SectionFinder() {
           </div>
           <div className="overflow-auto rounded-xl border border-slate-200">
             <table className="w-full text-left text-xs">
-              <thead className="bg-indigo-50 text-indigo-900">
+              <thead className="bg-blue-50 text-blue-900">
                 <tr><th className="p-2">#</th><th className="p-2">Page URL</th>{view === 'with' && <><th className="p-2">Section(s) found</th><th className="p-2">Match</th><th className="p-2">Heading on page</th><th className="p-2">Screenshot</th></>}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -267,7 +267,7 @@ export default function SectionFinder() {
                   ? withRows.map((r, i) => (
                       <tr key={r.url}>
                         <td className="p-2 text-slate-400">{i + 1}</td>
-                        <td className="max-w-[320px] break-all p-2"><a href={r.url} target="_blank" rel="noreferrer" className="text-blue-600 underline">{r.url}</a></td>
+                        <td className="max-w-[320px] break-all p-2"><a href={r.url} target="_blank" rel="noreferrer" className="text-blue-900 underline">{r.url}</a></td>
                         <td className="p-2">{r.sections}</td>
                         <td className="p-2">{r.match}</td>
                         <td className="p-2 text-slate-500">{r.heading}</td>
@@ -283,7 +283,7 @@ export default function SectionFinder() {
                       </tr>
                     ))
                   : (view === 'without' ? without : failed).map((u, i) => (
-                      <tr key={u}><td className="p-2 text-slate-400">{i + 1}</td><td className="break-all p-2"><a href={u} target="_blank" rel="noreferrer" className="text-blue-600 underline">{u}</a></td></tr>
+                      <tr key={u}><td className="p-2 text-slate-400">{i + 1}</td><td className="break-all p-2"><a href={u} target="_blank" rel="noreferrer" className="text-blue-900 underline">{u}</a></td></tr>
                     ))}
               </tbody>
             </table>

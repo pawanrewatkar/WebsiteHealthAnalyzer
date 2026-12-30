@@ -11,15 +11,16 @@ import WebsiteTest from './WebsiteTest';
 import Progress from './Progress';
 import Results from './Results';
 import QaTools from './QaTools';
+import ThemeToggle from './ThemeToggle';
 import AuditTest from './AuditTest';
 import SpeedHero from './SpeedHero';
 import AuditHero from './AuditHero';
 
 // Each mode has its own colour: [active card, icon (active), icon (idle)].
 const MODES: { id: TestMode; title: string; desc: string; icon: typeof Link2; color: [string, string, string] }[] = [
-  { id: 'single', title: 'Single URL Testing', desc: 'Test one page on Mobile and Desktop', icon: Link2, color: ['border-sky-300 bg-sky-50/70 ring-sky-100 shadow-sky-100', 'bg-gradient-to-br from-sky-300 to-blue-400 text-white', 'bg-sky-50 text-sky-500'] },
-  { id: 'bulk', title: 'Bulk URL Testing', desc: 'Upload an Excel file of website URLs', icon: FileSpreadsheet, color: ['border-emerald-300 bg-emerald-50/70 ring-emerald-100 shadow-emerald-100', 'bg-gradient-to-br from-emerald-300 to-teal-400 text-white', 'bg-emerald-50 text-emerald-500'] },
-  { id: 'website', title: 'Whole Website Testing', desc: 'Auto-discover and test important pages', icon: Globe, color: ['border-violet-300 bg-violet-50/70 ring-violet-100 shadow-violet-100', 'bg-gradient-to-br from-violet-300 to-fuchsia-400 text-white', 'bg-violet-50 text-violet-500'] },
+  { id: 'single', title: 'Single URL Testing', desc: 'Test one page on Mobile and Desktop', icon: Link2, color: ['border-blue-300 bg-blue-50/70 ring-blue-100 shadow-slate-200', 'text-white bg-blue-900', 'bg-blue-50 text-blue-900'] },
+  { id: 'bulk', title: 'Bulk URL Testing', desc: 'Upload an Excel file of website URLs', icon: FileSpreadsheet, color: ['border-emerald-300 bg-emerald-50/70 ring-emerald-100 shadow-emerald-100', 'text-white bg-blue-900', 'bg-emerald-50 text-emerald-500'] },
+  { id: 'website', title: 'Whole Website Testing', desc: 'Auto-discover and test important pages', icon: Globe, color: ['border-blue-300 bg-blue-50/70 ring-blue-100 shadow-slate-200', 'text-white bg-blue-900', 'bg-blue-50 text-blue-900'] },
 ];
 
 export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
@@ -70,17 +71,20 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
 
   return (
     <div className="min-h-screen bg-white">
-      <header className="relative overflow-hidden border-b border-indigo-100 bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-100">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-pink-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl" />
+      <header className="relative overflow-hidden border-b border-blue-100 bg-slate-50">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-          <form action="/api/auth/logout" method="post" className="absolute right-4 top-4 sm:right-6">
-            <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900">
+          <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6">
+          <ThemeToggle />
+          <form action="/api/auth/logout" method="post">
+            <button type="submit" className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900">
               <LogOut className="h-3.5 w-3.5" /> Logout
             </button>
           </form>
+          </div>
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-400 text-white shadow-md shadow-indigo-200">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-md shadow-slate-200 bg-blue-900">
               <Gauge className="h-6 w-6" />
             </div>
             <div>
@@ -89,15 +93,15 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-white/80 px-3 py-1"><Smartphone className="h-3.5 w-3.5 text-sky-500" /> Mobile</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-white/80 px-3 py-1"><Monitor className="h-3.5 w-3.5 text-sky-500" /> Desktop</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-white/80 px-3 py-1"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Real Lighthouse data</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-3 py-1"><Smartphone className="h-3.5 w-3.5 text-blue-900" /> Mobile</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-3 py-1"><Monitor className="h-3.5 w-3.5 text-blue-900" /> Desktop</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white/80 px-3 py-1"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Real Lighthouse data</span>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="inline-flex rounded-xl border border-indigo-100 bg-indigo-50/60 p-1" role="tablist" aria-label="Main sections">
+        <div className="inline-flex rounded-xl border border-blue-100 bg-blue-50/60 p-1" role="tablist" aria-label="Main sections">
           {([
             ['speed', 'Page Speed', Gauge],
             ['audit', 'Website Audit', ClipboardCheck],
@@ -113,8 +117,8 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
                 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition',
                 section === id
                   ? id === 'speed'
-                    ? 'bg-white text-sky-700 shadow-sm ring-1 ring-sky-200'
-                    : 'bg-white text-violet-700 shadow-sm ring-1 ring-violet-200'
+                    ? 'bg-white text-blue-900 shadow-sm ring-1 ring-blue-200'
+                    : 'bg-white text-blue-900 shadow-sm ring-1 ring-blue-200'
                   : 'text-slate-600 hover:bg-white hover:text-slate-900',
               )}
             >
@@ -201,7 +205,7 @@ export default function Dashboard({ hasApiKey }: { hasApiKey: boolean }) {
         </div>
       </main>
 
-      <footer className="border-t border-indigo-100 bg-gradient-to-r from-blue-50 via-indigo-50 to-violet-50 py-6 text-center text-xs text-indigo-400">
+      <footer className="border-t border-blue-100 py-6 text-center text-xs text-blue-900 bg-slate-50">
         Website Health Analyzer · Page speed from Google PageSpeed Insights API v5 (Lighthouse) · Website Audit by automated Chrome checks
       </footer>
     </div>

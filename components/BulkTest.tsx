@@ -65,8 +65,8 @@ export default function BulkTest({
         </Button>
       </PanelHeader>
 
-      <label className="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/30 px-4 py-8 text-center transition hover:border-blue-400 hover:bg-blue-50/70">
-        <Upload className="h-6 w-6 text-blue-600" />
+      <label className="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/30 px-4 py-8 text-center transition hover:border-blue-800 hover:bg-blue-50/70">
+        <Upload className="h-6 w-6 text-blue-900" />
         <span className="text-sm font-medium text-slate-700">{fileName || 'Click to choose an .xlsx file'}</span>
         <span className="text-xs text-slate-400">Max {LIMITS.maxUploadBytes / 1024 / 1024} MB · up to {LIMITS.maxUrlsPerUpload} URLs</span>
         <input

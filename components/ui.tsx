@@ -8,9 +8,9 @@ export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm shadow-indigo-200 hover:from-sky-600 hover:to-indigo-600 hover:shadow-lg',
+  primary: 'text-white shadow-sm shadow-slate-200 hover:shadow-lg bg-blue-900 hover:bg-blue-950',
   secondary: 'bg-white text-slate-700 border border-slate-300 shadow-sm hover:bg-slate-50 hover:border-slate-400',
-  ghost: 'text-blue-600 hover:bg-blue-50',
+  ghost: 'text-blue-900 hover:bg-blue-50',
   danger: 'bg-white text-red-600 border border-red-200 hover:bg-red-50',
 };
 
@@ -42,9 +42,7 @@ export function Button({
 
 export function Card({ className, children, id }: { className?: string; children: ReactNode; id?: string }) {
   return (
-    <div id={id} className={cn('relative overflow-hidden rounded-2xl border border-indigo-100 bg-white p-5 pt-6 shadow-md shadow-indigo-100/60', className)}>
-      {/* coloured accent bar so each section stands out */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400" />
+    <div id={id} className={cn('relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm', className)}>
       {children}
     </div>
   );
@@ -64,7 +62,7 @@ export function PanelHeader({ icon, title, description, children }: { icon: Reac
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-300 to-violet-400 text-white shadow-sm shadow-indigo-200">{icon}</div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm shadow-slate-200 bg-blue-900">{icon}</div>
         <div>
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           <p className="mt-0.5 max-w-2xl text-sm text-slate-500">{description}</p>
@@ -151,7 +149,7 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100',
+        'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-800 focus:ring-2 focus:ring-blue-100',
         props.className,
       )}
     />

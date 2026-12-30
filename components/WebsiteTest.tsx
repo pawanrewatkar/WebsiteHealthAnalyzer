@@ -111,7 +111,7 @@ export default function WebsiteTest({
                     <td className="whitespace-nowrap px-3 py-2 text-slate-600">{PAGE_TYPE_LABEL[p.pageType]}</td>
                     <td className="px-3 py-2 font-medium">{p.name}</td>
                     <td className="break-all px-3 py-2">
-                      <a href={p.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">{p.url}</a>
+                      <a href={p.url} target="_blank" rel="noreferrer" className="text-blue-900 hover:underline">{p.url}</a>
                     </td>
                     <td className="px-3 py-2 text-center">
                       <input

@@ -26,9 +26,9 @@ export default function PageSourcePicker({
   disabled?: boolean;
 }) {
   return (
-    <div className="mt-4 grid gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-sky-50/60 via-white to-violet-50/60 p-4 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div className="mt-4 grid gap-4 rounded-2xl border border-blue-100 via-white p-4 lg:grid-cols-[1fr_auto] lg:items-end bg-slate-50">
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-indigo-500">Find pages from</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-900">Find pages from</p>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
           {SOURCES.map((s) => {
             const on = source === s.id;
@@ -42,18 +42,18 @@ export default function PageSourcePicker({
                 onClick={() => onSource(s.id)}
                 className={cn(
                   'relative flex items-start gap-3 rounded-xl border-2 p-3 text-left transition disabled:opacity-60',
-                  on ? 'border-violet-400 bg-gradient-to-br from-violet-50 to-sky-50 shadow-md shadow-violet-100 ring-2 ring-violet-100' : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-sm',
+                  on ? 'border-blue-800 shadow-md shadow-slate-200 ring-2 ring-blue-100 bg-slate-50' : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-sm',
                 )}
               >
-                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', on ? 'bg-gradient-to-br from-sky-400 to-violet-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500')}>
+                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', on ? 'text-white shadow-sm bg-blue-900' : 'bg-slate-100 text-slate-500')}>
                   <s.icon className="h-5 w-5" />
                 </span>
                 <span className="pr-5">
-                  <span className={cn('block text-sm font-bold', on ? 'text-violet-800' : 'text-slate-800')}>{s.title}</span>
+                  <span className={cn('block text-sm font-bold', on ? 'text-blue-900' : 'text-slate-800')}>{s.title}</span>
                   <span className="block text-xs text-slate-500">{s.desc}</span>
                 </span>
                 {on && (
-                  <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-violet-500 text-white">
+                  <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-900 text-white">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 )}
@@ -63,7 +63,7 @@ export default function PageSourcePicker({
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-indigo-500">How many pages</p>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-900">How many pages</p>
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
           {LIMITS.map((n) => (
             <button
@@ -73,7 +73,7 @@ export default function PageSourcePicker({
               onClick={() => onLimit(n)}
               className={cn(
                 'min-w-12 rounded-lg px-3 py-2 text-sm font-bold transition',
-                limit === n ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md shadow-indigo-200' : 'text-slate-600 hover:bg-slate-100',
+                limit === n ? 'text-white shadow-md shadow-slate-200 bg-blue-900' : 'text-slate-600 hover:bg-slate-100',
               )}
             >
               {n === 500 ? 'All' : n}

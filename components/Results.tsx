@@ -52,7 +52,7 @@ export default function Results({ run, onRefresh }: { run: TestRun; onRefresh: (
     <section className="space-y-4" aria-label="Test results">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <h2 className="bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-2xl font-bold text-transparent">Test Results</h2>
+          <h2 className="bg-gradient-to-r from-blue-700 to-blue-600 bg-clip-text text-2xl font-bold text-transparent">Test Results</h2>
           <p className="text-sm text-slate-500">
             Tested {formatDate(run.startedAt)} · Review the results below, then download the report.
           </p>
@@ -77,7 +77,7 @@ export default function Results({ run, onRefresh }: { run: TestRun; onRefresh: (
               onClick={() => setTab(t)}
               className={cn(
                 '-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition',
-                tab === t ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800',
+                tab === t ? 'border-blue-800 text-blue-900' : 'border-transparent text-slate-500 hover:text-slate-800',
               )}
             >
               {t}
@@ -125,7 +125,7 @@ export default function Results({ run, onRefresh }: { run: TestRun; onRefresh: (
           )}
           <Card className="p-4">
             <p className="font-semibold text-slate-900">{selected.name}</p>
-            <a href={selected.url} target="_blank" rel="noreferrer" className="break-all text-sm text-blue-600 hover:underline">{selected.url}</a>
+            <a href={selected.url} target="_blank" rel="noreferrer" className="break-all text-sm text-blue-900 hover:underline">{selected.url}</a>
             <p className="mt-1 text-xs text-slate-500">
               {selected.pageType && `${PAGE_TYPE_LABEL[selected.pageType]} · `}Tested {formatDate(selected.testedAt) || '—'}
             </p>
@@ -264,7 +264,7 @@ function DeviceDetail({ page, device }: { page: PageResult; device: Device }) {
     <Card>
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 font-semibold text-slate-900">
-          <Icon className="h-4 w-4 text-blue-600" /> {DEVICE_LABEL[device]}
+          <Icon className="h-4 w-4 text-blue-900" /> {DEVICE_LABEL[device]}
         </h3>
       </div>
       {!r ? (

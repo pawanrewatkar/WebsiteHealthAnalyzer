@@ -20,9 +20,9 @@ import PageSourcePicker from './PageSourcePicker';
 import { Alert, Button, Card, Input, PanelHeader, cn, downloadBlob } from './ui';
 
 const AUDITS: { key: keyof AuditOptions; name: ChecklistGroup['audit'] | 'Accessibility'; desc: string; on: string; link: string }[] = [
-  { key: 'ui', name: 'UI Audit', desc: 'Layout, typography, colours, images, responsiveness', on: 'border-pink-200 bg-pink-50/60', link: 'text-pink-600' },
+  { key: 'ui', name: 'UI Audit', desc: 'Layout, typography, colours, images, responsiveness', on: 'border-blue-200 bg-blue-50/60', link: 'text-blue-900' },
   { key: 'functional', name: 'Functional Audit', desc: 'Links, menu, forms, newsletter, script errors', on: 'border-amber-200 bg-amber-50/60', link: 'text-amber-700' },
-  { key: 'accessibility', name: 'Accessibility', desc: 'WCAG 2.2 Level A & AA rules (contrast, labels, alt text, ARIA, keyboard)', on: 'border-sky-200 bg-sky-50/60', link: 'text-sky-700' },
+  { key: 'accessibility', name: 'Accessibility', desc: 'WCAG 2.2 Level A & AA rules (contrast, labels, alt text, ARIA, keyboard)', on: 'border-blue-200 bg-blue-50/60', link: 'text-blue-900' },
   { key: 'suggestions', name: 'Suggestions', desc: 'What can be improved to engage users more', on: 'border-emerald-200 bg-emerald-50/60', link: 'text-emerald-700' },
 ];
 const DEVICE_ICON = { mobile: Smartphone, ipad: Tablet, desktop: Monitor };
@@ -47,7 +47,7 @@ function Checks({ audit, filter = '' }: { audit?: ChecklistGroup['audit']; filte
         return (
           <div key={g.audit + g.title}>
             <p className="text-xs font-semibold text-slate-700">
-              {!audit && <span className="text-blue-600">{g.audit} · </span>}
+              {!audit && <span className="text-blue-900">{g.audit} · </span>}
               {g.title} ({items.length})
             </p>
             <ul className="mt-1 space-y-0.5">
@@ -433,9 +433,9 @@ export default function AuditTest() {
                 {DEVICE_ORDER.map((d) => {
                   const Icon = DEVICE_ICON[d];
                   return (
-                    <label key={d} className={cn('flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm', devices.has(d) ? 'border-sky-200 bg-sky-50/70 text-slate-800' : 'border-slate-200')}>
+                    <label key={d} className={cn('flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm', devices.has(d) ? 'border-blue-200 bg-blue-50/70 text-slate-800' : 'border-slate-200')}>
                       <input type="checkbox" checked={devices.has(d)} onChange={() => setDevices(toggle(devices, d))} disabled={running} />
-                      <Icon className="h-4 w-4 text-sky-500" /> {AUDIT_DEVICES[d].label}
+                      <Icon className="h-4 w-4 text-blue-900" /> {AUDIT_DEVICES[d].label}
                     </label>
                   );
                 })}
@@ -475,7 +475,7 @@ export default function AuditTest() {
             </div>
 
             {options.functional && (
-              <div className="rounded-xl border-2 border-indigo-100 bg-indigo-50/40 p-3">
+              <div className="rounded-xl border-2 border-blue-100 bg-blue-50/40 p-3">
                 <p className="text-sm font-semibold text-slate-800">Form details</p>
                 <div className="mt-2 flex flex-wrap gap-4 text-sm">
                   <label className="flex items-center gap-2">
@@ -520,7 +520,7 @@ export default function AuditTest() {
             </div>
             {running && (
               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+                <div className="h-full transition-all bg-blue-900" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
               </div>
             )}
           </div>
@@ -532,7 +532,7 @@ export default function AuditTest() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <History className="h-4 w-4 text-violet-500" /> Recent audits
+                <History className="h-4 w-4 text-blue-900" /> Recent audits
               </h2>
               <p className="text-xs text-slate-500">Last {MAX_SAVED_AUDITS} audits saved in this browser only. Open one to see the results and download the reports again.</p>
             </div>
@@ -558,11 +558,11 @@ export default function AuditTest() {
                   key={a.id}
                   className={cn(
                     'group flex flex-col rounded-2xl border p-5 transition',
-                    active ? 'border-violet-300 bg-gradient-to-br from-violet-50 to-sky-50 shadow-md shadow-violet-100' : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-lg hover:shadow-violet-100/60',
+                    active ? 'border-blue-300 shadow-md shadow-slate-200 bg-slate-50' : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-200/60',
                   )}
                 >
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 text-base font-bold uppercase text-white shadow-md shadow-violet-200">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-bold uppercase text-white shadow-md shadow-slate-200 bg-blue-900">
                       {new URL(a.homepage).hostname.replace(/^www\./, '')[0]}
                     </span>
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => openSaved(a)} disabled={running}>
@@ -597,10 +597,10 @@ export default function AuditTest() {
                       {a.ran.defects && <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700">{d.length} defects</span>}
                       {p1 > 0 && <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-red-700">{p1} P1</span>}
                       {a.ran.suggestions && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-700" title="Suggestions">{a.rows.filter((r) => r.kind === 'suggestion').length} sugg.</span>}
-                      {a.ran.a11y && <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-sky-700" title="Accessibility issues">{a.rows.filter((r) => r.kind === 'a11y').length} a11y</span>}
-                      {a.speed && <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-indigo-700">speed</span>}
+                      {a.ran.a11y && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-900" title="Accessibility issues">{a.rows.filter((r) => r.kind === 'a11y').length} a11y</span>}
+                      {a.speed && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-900">speed</span>}
                     </div>
-                    <button type="button" onClick={() => openSaved(a)} disabled={running} className="shrink-0 text-xs font-semibold text-violet-600 hover:text-violet-800">
+                    <button type="button" onClick={() => openSaved(a)} disabled={running} className="shrink-0 text-xs font-semibold text-blue-900 hover:text-blue-950">
                       {active ? 'Viewing ↓' : 'Open →'}
                     </button>
                   </div>
@@ -635,33 +635,33 @@ export default function AuditTest() {
             <label
               className={cn(
                 'inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-semibold shadow-sm transition',
-                includeSpeed ? 'border-sky-300 bg-sky-100 text-sky-800' : 'border-slate-200 bg-white text-slate-600 hover:border-sky-200',
+                includeSpeed ? 'border-blue-300 bg-blue-100 text-blue-900' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200',
               )}
             >
-              <input type="checkbox" className="accent-sky-600" checked={includeSpeed} onChange={() => setIncludeSpeed(!includeSpeed)} disabled={!!pptBusy} />
-              <Gauge className="h-4 w-4 text-sky-600" /> Include Page Speed
+              <input type="checkbox" className="accent-blue-600" checked={includeSpeed} onChange={() => setIncludeSpeed(!includeSpeed)} disabled={!!pptBusy} />
+              <Gauge className="h-4 w-4 text-blue-900" /> Include Page Speed
             </label>
             {hasA11y && (
               <label
                 className={cn(
                   'inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-semibold shadow-sm transition',
-                  includeA11y ? 'border-sky-300 bg-sky-100 text-sky-800' : 'border-slate-200 bg-white text-slate-600 hover:border-sky-200',
+                  includeA11y ? 'border-blue-300 bg-blue-100 text-blue-900' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-200',
                 )}
               >
-                <input type="checkbox" className="accent-sky-600" checked={includeA11y} onChange={() => setIncludeA11y(!includeA11y)} disabled={!!pptBusy} />
-                <Accessibility className="h-4 w-4 text-sky-600" /> Accessibility in PPT
+                <input type="checkbox" className="accent-blue-600" checked={includeA11y} onChange={() => setIncludeA11y(!includeA11y)} disabled={!!pptBusy} />
+                <Accessibility className="h-4 w-4 text-blue-900" /> Accessibility in PPT
               </label>
             )}
             {pptBusy && (
-              <span className="inline-flex h-10 items-center gap-2 px-2 text-xs font-medium text-sky-700">
+              <span className="inline-flex h-10 items-center gap-2 px-2 text-xs font-medium text-blue-900">
                 <Loader2 className="h-4 w-4 animate-spin" /> {pptBusy}
               </span>
             )}
             <div className="ml-auto flex flex-wrap gap-2">
-              <button type="button" onClick={downloadPpt} disabled={!!pptBusy} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-400 to-pink-500 px-4 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50">
+              <button type="button" onClick={downloadPpt} disabled={!!pptBusy} className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white shadow-md shadow-orange-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 bg-blue-900">
                 <Presentation className="h-4 w-4" /> Download PPT
               </button>
-              <button type="button" onClick={downloadExcel} disabled={!!pptBusy} className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 text-sm font-semibold text-white shadow-md shadow-emerald-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50">
+              <button type="button" onClick={downloadExcel} disabled={!!pptBusy} className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white shadow-md shadow-emerald-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 bg-blue-900">
                 <FileSpreadsheet className="h-4 w-4" /> Download report
               </button>
             </div>
@@ -676,7 +676,7 @@ export default function AuditTest() {
           )}
           <div className="mt-4 flex gap-2 border-b border-slate-200">
             {(['defect', 'suggestion', 'a11y'] as const).filter((k) => (k === 'defect' ? ran.defects : k === 'a11y' ? hasA11y : ran.suggestions)).map((k) => (
-              <button key={k} type="button" onClick={() => setTab(k)} className={cn('-mb-px border-b-2 px-3 py-2 text-sm font-semibold', tab === k ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500')}>
+              <button key={k} type="button" onClick={() => setTab(k)} className={cn('-mb-px border-b-2 px-3 py-2 text-sm font-semibold', tab === k ? 'border-blue-800 text-blue-900' : 'border-transparent text-slate-500')}>
                 {k === 'defect' ? `Functional & UI (${count('defect')})` : k === 'a11y' ? `Accessibility (${count('a11y')})` : `Suggestions (${count('suggestion')})`}
               </button>
             ))}
@@ -704,7 +704,7 @@ export default function AuditTest() {
                   const ev = (
                     <td className="px-2 py-2 align-top">
                       {r.shots.map((s) => (
-                        <button key={s.device} type="button" className="block text-blue-600 underline" onClick={() => setView(s.data)}>
+                        <button key={s.device} type="button" className="block text-blue-900 underline" onClick={() => setView(s.data)}>
                           {AUDIT_DEVICES[s.device].label}- View screenshot
                         </button>
                       ))}

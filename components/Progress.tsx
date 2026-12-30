@@ -6,7 +6,7 @@ import { Button, Card } from './ui';
 
 const ICON: Record<PageStatus, React.ReactNode> = {
   pending: <Clock className="h-4 w-4 text-slate-400" />,
-  running: <Loader2 className="h-4 w-4 animate-spin text-blue-600" />,
+  running: <Loader2 className="h-4 w-4 animate-spin text-blue-900" />,
   done: <CheckCircle2 className="h-4 w-4 text-green-600" />,
   partial: <AlertTriangle className="h-4 w-4 text-orange-500" />,
   failed: <XCircle className="h-4 w-4 text-red-600" />,
@@ -25,7 +25,7 @@ export default function Progress({ pages, onCancel }: { pages: PageResult[]; onC
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-600" /> Testing in progress…
+            <Loader2 className="h-4 w-4 animate-spin text-blue-900" /> Testing in progress…
           </h2>
           <p className="text-sm text-slate-500">Each PageSpeed test usually takes 15–60 seconds. Results appear when testing finishes.</p>
         </div>
@@ -33,7 +33,7 @@ export default function Progress({ pages, onCancel }: { pages: PageResult[]; onC
       </div>
 
       <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-blue-900 transition-all" style={{ width: `${pct}%` }} />
       </div>
       <div className="mt-3 flex flex-wrap gap-4 text-sm">
         <span>{testsDone} of {pages.length * 2} tests ({pct}%)</span>

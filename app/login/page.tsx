@@ -37,10 +37,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-sky-50 via-indigo-50 to-violet-100 px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-indigo-100 bg-white/90 p-8 shadow-xl shadow-indigo-100 backdrop-blur">
+    <div className="flex min-h-screen items-center justify-center px-4 bg-slate-50">
+      <div className="w-full max-w-sm rounded-2xl border border-blue-100 bg-white/90 p-8 shadow-xl shadow-slate-200 backdrop-blur">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-400 text-white shadow-md shadow-indigo-200">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl text-white shadow-md shadow-slate-200 bg-blue-900">
             <Gauge className="h-7 w-7" />
           </div>
           <h1 className="mt-3 text-lg font-bold text-slate-800">Website Health Analyzer</h1>
@@ -57,7 +57,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none ring-sky-200 focus:border-sky-300 focus:ring"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none ring-blue-200 focus:border-blue-300 focus:ring"
               placeholder="you@example.com"
             />
           </div>
@@ -71,7 +71,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 pr-10 text-sm text-slate-800 outline-none ring-sky-200 focus:border-sky-300 focus:ring"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 pr-10 text-sm text-slate-800 outline-none ring-blue-200 focus:border-blue-300 focus:ring"
                 placeholder="••••••••"
               />
               <button
@@ -90,7 +90,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 bg-blue-900"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
             {busy ? 'Signing in…' : 'Sign in'}
