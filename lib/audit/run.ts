@@ -3,7 +3,7 @@ import type { Browser, Frame, Page } from 'playwright-core';
 import { assertPublicHost } from '@/lib/discover';
 import { guardContext, guardPage, launchBrowser } from './browser';
 import { carouselCheck, carouselStart, checkFocusAfterActions, checkReflow, checkScreenReader, CONTENT_NOTES, contentFrames, imageContrast, shotIn } from './screenReader';
-import { describe, type RawIssue } from './describe';
+import { checkKind, describe, type RawIssue } from './describe';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AUTO_SCROLL, CLOSE_POPUPS, FILL_FORM, FIND_FORMS, FORM_STATE, HIGHLIGHT, ICON_TARGETS, MENU_PROBE, PAGE_CHECKS, POPUP_CHECK, POPUP_MARK, SECURITY_CHECKS, VISIBLE_LINKS } from './inpage';
@@ -202,13 +202,15 @@ async function pagePhase(browser: Browser, req: AuditRequest, deadline: number):
   const r = await ev<{ issues: RawIssue[]; links: { href: string; ref: string; label: string; section: string }[]; meta: AuditCallResult['meta'] }>(page, PAGE_CHECKS, {
     device: req.device,
     isHome: req.isHome,
-    ui: req.options.ui,
+    // The UI block also holds the contrast / touch-target / alt-text checks, which belong to the Accessibility test.
+    ui: req.options.ui || req.options.accessibility,
     suggestions: req.options.suggestions,
   });
-  const raw: RawIssue[] = [...r.issues];
+  const a11y = !!req.options.accessibility;
+  // Keep the WCAG checks only when Accessibility is selected, and the other UI defects only when UI is selected.
+  const raw: RawIssue[] = r.issues.filter((i) => { const k = checkKind(i.check); return k === 'a11y' ? a11y : k === 'defect' ? !!req.options.ui : true; });
   // Accessibility (axe-core) runs first on the freshly scrolled, popup-closed page, so link-checking
   // and screenshots on large sites never starve it of the time budget (it has its own screenshots).
-  const a11y = !!req.options.accessibility;
   const a11yMeta: A11yMeta = {};
   const car = a11y ? await carouselStart(page) : null;
   const axe = a11y && Date.now() < deadline - 6000 ? await checkA11y(page, req).catch(() => null) : null;

@@ -275,6 +275,9 @@ const T: Record<string, Tpl> = {
   },
 };
 
+/** Kind of a check ('defect' | 'a11y' | 'suggestion'); 'a11y' checks belong to the Accessibility test, not the UI audit. */
+export const checkKind = (check: string) => T[check]?.kind;
+
 /** Issues that usually come from the shared header/footer/theme: merged across pages into one row. */
 export const SITE_WIDE = new Set(['contrast', 'logo-small', 'powered-by', 'no-social', 'no-sticky', 'no-search', 'no-favicon', 'many-fonts', 'fixed-overlap', 'broken-link', 'tap-small', 'small-text', 'menu-broken', 'menu-no-close', 'menu-bg-scroll']);
 
