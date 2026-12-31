@@ -153,6 +153,8 @@ export const PAGE_CHECKS = String.raw`(async (args) => {
       if (!hit || a.contains(hit) || hit.contains(a)) continue;
       let fixed = null;
       for (let e = hit; e && e !== document.body; e = e.parentElement) { if (['fixed', 'sticky'].includes(getComputedStyle(e).position)) { fixed = e; break; } }
+      // A sticky header / top bar only hides what is scrolling under it; scrolling up reveals the link, so skip it.
+      if (fixed) { const fr = fixed.getBoundingClientRect(); if (fr.top <= 1 && fr.bottom < vh * 0.4) continue; }
       if (fixed) { add('fixed-overlap', a, { by: label(fixed).slice(0, 40) || fixed.tagName.toLowerCase() }); break; }
     }
     scrollTo(0, 0);
