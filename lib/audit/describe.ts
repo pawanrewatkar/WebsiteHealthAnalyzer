@@ -117,6 +117,10 @@ const T: Record<string, Tpl> = {
     kind: 'defect', type: 'Functional', priority: 'P1', module: () => 'Header (Hamburger menu)',
     text: (_i, p) => `On the ${p} page, clicking the hamburger menu icon does not open the navigation menu, so users cannot access the other pages of the website from this device. The menu should open and show all navigation links when tapped.`,
   },
+  'menu-bg-scroll': {
+    kind: 'defect', type: 'UI', priority: 'P2', module: () => 'Header (Hamburger menu)',
+    text: (_i, p) => `On the ${p} page, when the hamburger menu is open, the page behind it can still be scrolled. While scrolling, the menu can move, close or reappear, which is confusing for users. The page behind should stay locked while the menu is open.`,
+  },
   'menu-no-close': {
     kind: 'defect', type: 'Functional', priority: 'P2', module: () => 'Header (Hamburger menu)',
     text: (_i, p) => `On the ${p} page, after opening the hamburger menu, it does not close when the close icon is tapped or the Escape key is pressed. Users may get stuck in the menu, which creates a poor user experience.`,
@@ -272,7 +276,7 @@ const T: Record<string, Tpl> = {
 };
 
 /** Issues that usually come from the shared header/footer/theme: merged across pages into one row. */
-export const SITE_WIDE = new Set(['contrast', 'logo-small', 'powered-by', 'no-social', 'no-sticky', 'no-search', 'no-favicon', 'many-fonts', 'fixed-overlap', 'broken-link', 'tap-small', 'small-text', 'menu-broken', 'menu-no-close']);
+export const SITE_WIDE = new Set(['contrast', 'logo-small', 'powered-by', 'no-social', 'no-sticky', 'no-search', 'no-favicon', 'many-fonts', 'fixed-overlap', 'broken-link', 'tap-small', 'small-text', 'menu-broken', 'menu-no-close', 'menu-bg-scroll']);
 
 export function describe(i: RawIssue, ctx: { pageUrl: string; pageName: string; device: AuditFinding['device'] }): Omit<AuditFinding, 'shot'> | null {
   const t = T[i.check];

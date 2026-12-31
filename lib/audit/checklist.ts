@@ -45,6 +45,8 @@ const RAW: [ChecklistGroup['audit'], string, string[]][] = [
   ['Functional Audit', 'Links & Navigation', [
     'A|Broken links (404 / server errors), including footer and social media icons',
     'A|Hamburger menu opens, shows links and closes (Mobile / iPad)',
+    'A|Page behind the open hamburger menu cannot be scrolled (Mobile / iPad)',
+    'M|Open hamburger menu stays in place while scrolling, does not hide or reappear (real Mobile / iPad device)',
     'A|JavaScript errors on the page',
     'A|Page loads successfully',
     'M|Links open the correct intended page',

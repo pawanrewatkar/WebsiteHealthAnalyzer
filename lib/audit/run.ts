@@ -137,6 +137,19 @@ async function checkMenu(page: Page): Promise<RawIssue[]> {
   await page.waitForTimeout(900);
   const open = await ev<number>(page, VISIBLE_LINKS);
   if (open < 1) return [{ check: 'menu-broken', ...base }];
+  // Page behind the open menu should not scroll (scroll over the dimmed area at the right edge).
+  const found: RawIssue[] = [];
+  const vp = page.viewportSize();
+  const y0 = await page.evaluate(() => scrollY).catch(() => 0);
+  if (vp) {
+    await page.mouse.move(vp.width - 8, vp.height * 0.7).catch(() => {});
+    for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 250).catch(() => {}); await page.waitForTimeout(150); }
+    await page.waitForTimeout(400);
+    const y1 = await page.evaluate(() => scrollY).catch(() => y0);
+    if (y1 - y0 > 100) found.push({ check: 'menu-bg-scroll', ...base, ref: null });
+    await page.evaluate((y) => scrollTo(0, y), y0).catch(() => {});
+    await page.waitForTimeout(300);
+  }
   await page.keyboard.press('Escape').catch(() => {});
   await page.waitForTimeout(500);
   let now = await ev<number>(page, VISIBLE_LINKS);
@@ -151,7 +164,7 @@ async function checkMenu(page: Page): Promise<RawIssue[]> {
     await page.waitForTimeout(500);
     now = await ev<number>(page, VISIBLE_LINKS);
   }
-  return now > 0 ? [{ check: 'menu-no-close', ...base, ref: null }] : [];
+  return now > 0 ? [...found, { check: 'menu-no-close', ...base, ref: null }] : found;
 }
 
 function finalize(raw: { issue: RawIssue; shot?: string }[], req: AuditRequest): AuditFinding[] {

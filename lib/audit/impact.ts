@@ -17,6 +17,7 @@ const I: Record<string, [impact: string, fix: string]> = {
   'fixed-overlap': ['Important links are hidden and cannot be clicked, blocking navigation.', 'Add bottom spacing to the footer or reposition the floating element so it does not cover content.'],
   'broken-link': ['Visitors hit dead ends, lose trust and leave; broken links also hurt SEO.', 'Update the link to the correct URL or remove it.'],
   'menu-broken': ['Mobile users cannot reach other pages — a major loss of traffic and sales.', 'Fix the menu toggle script so the navigation opens when tapped.'],
+  'menu-bg-scroll': ['Users lose their place and the menu may move or hide while scrolling, making navigation confusing.', 'Lock page scrolling while the menu is open (e.g. overflow: hidden on the body) and keep the menu fixed to the full screen.'],
   'menu-no-close': ['Users get stuck in the menu and cannot see the page.', 'Make the close icon and Escape key close the menu.'],
   'js-error': ['Features such as sliders, menus, filters or cart buttons may stop working.', 'Ask the developer to fix the JavaScript error shown in the browser console.'],
   'load-failed': ['Visitors see an error instead of the page — lost traffic and trust.', 'Check the server, URL and hosting for this page and fix the error.'],
