@@ -16,7 +16,8 @@ const RAW: [ChecklistGroup['audit'], string, string[]][] = [
     'M|Sections are aligned as per the design',
   ]],
   ['UI Audit', 'Typography & Fonts', [
-    'A|Heading hierarchy (one H1, no skipped levels, no empty headings)',
+    'A|Heading hierarchy (one H1, no skipped levels)',
+    'A|No empty headings (reported in the Accessibility audit)',
     'A|Number of font families used on a page',
     'A|Heading and body font sizes consistent across pages',
     'A|Text is not too small to read on mobile',

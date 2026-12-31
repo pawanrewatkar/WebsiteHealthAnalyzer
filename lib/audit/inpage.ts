@@ -101,8 +101,7 @@ export const PAGE_CHECKS = String.raw`(async (args) => {
     let prev = 0; const skips = [], skipEls = [], miss = [];
     for (const h of hs) { const lv = +h.tagName[1]; if (prev && lv > prev + 1) { const t = (h.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); skips.push('H' + prev + ' → H' + lv + ' at “' + t + '”'); skipEls.push(h); const m = []; for (let k = prev + 1; k < lv; k++) m.push('<h' + k + '>'); miss.push(m.join(', ') + ' missing between <h' + prev + '> and <h' + lv + '> “' + t + '”'); } prev = lv; }
     if (skips.length) add('skip-heading', skipEls[0], { els: skipEls, count: skips.length, list: skips.slice(0, 6).join('; '), missing: miss.slice(0, 6).join('; ') });
-    const empty = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].find((h) => !h.innerText.trim() && !h.querySelector('img,svg'));
-    if (empty) add('empty-heading', empty, { tag: empty.tagName });
+    // Empty headings are reported by the Accessibility audit (WCAG 1.3.1 / 2.4.6), not here.
     // Fonts
     const fams = {};
     for (const el of texts) { const f = getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim(); fams[f] = (fams[f] || 0) + 1; }
@@ -111,7 +110,9 @@ export const PAGE_CHECKS = String.raw`(async (args) => {
     // Bullet points: no large gap between the bullet / icon and its text
     const gaps = [];
     for (const li of document.querySelectorAll('li')) {
-      if (gaps.length > 5 || !vis(li) || li.closest('nav,header,[role=menu],[role=menubar]')) continue;
+      if (gaps.length > 5 || !vis(li) || li.closest('nav,header,footer,[class*="footer" i],[role=menu],[role=menubar]')) continue;
+      // Link lists (icon + link, e.g. quick links): the icon gap is a styling choice, not a text-list defect.
+      const la = li.querySelector('a'); if (la && la.innerText.trim() === li.innerText.trim()) continue;
       const w = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 3) });
       const t = w.nextNode(); if (!t) continue;
       const rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(); if (!tr.width) continue;
